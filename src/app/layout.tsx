@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CustomHeader } from "@/components/custom-header";
+import { InstallPrompt } from "@/components/install-prompt";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import { appName } from "@/lib/page-title";
 import { themeInitScript } from "@/lib/theme";
@@ -23,9 +25,24 @@ export const metadata: Metadata = {
     template: `%s · ${appName}`,
   },
   description: "Household income and expense tracker.",
+  applicationName: appName,
+  appleWebApp: {
+    title: appName,
+    statusBarStyle: "default",
+  },
   icons: {
     icon: "/icon.png",
+    apple: "/apple-touch-icon.png",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#121417" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,12 +53,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <AuthProvider>
             <CustomHeader />
+            <ServiceWorkerRegister />
+            <InstallPrompt />
             {children}
           </AuthProvider>
         </ThemeProvider>
