@@ -54,9 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <ThemeProvider>
           <AuthProvider>
             <CustomHeader />

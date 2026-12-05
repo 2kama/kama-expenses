@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import { themeStorageKey, type ThemeMode } from "@/lib/theme";
 
 const listeners = new Set<() => void>();
@@ -15,6 +15,12 @@ function subscribe(listener: () => void) {
 }
 
 function currentTheme(): ThemeMode {
+  const stored = storedTheme();
+
+  if (stored) {
+    return stored;
+  }
+
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
@@ -38,6 +44,15 @@ export function applyTheme(theme: ThemeMode, persist: boolean) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  useLayoutEffect(() => {
+    const stored = storedTheme();
+    const theme =
+      stored ??
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+    applyTheme(theme, false);
+  }, []);
+
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
