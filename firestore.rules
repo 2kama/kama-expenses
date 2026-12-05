@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isLedgerMember(members) {
+      return request.auth.token.email in members
+        || request.auth.token.email.lower() in members;
+    }
+
+    match /users/{userId} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'firstName',
+          'lastName',
+          'email',
+          'joinDate',
+        ])
+        && request.resource.data.id == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.joinDate == request.time;
+
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName',
+          'lastName',
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /ledger/{ledgerId} {
+      allow get, list: if signedIn()
+        && isLedgerMember(resource.data.members);
+
+      allow create: if signedIn()
+        && request.resource.data.id == ledgerId
+        && isLedgerMember(request.resource.data.members);
+
+      allow update: if signedIn()
+        && isLedgerMember(resource.data.members);
+
+      allow delete: if false;
+
+      match /{monthId}/{entryId} {
+        function parentMembers() {
+          return get(/databases/$(database)/documents/ledger/$(ledgerId)).data.members;
+        }
+
+        allow get, list, create, update, delete: if signedIn()
+          && isLedgerMember(parentMembers());
+      }
+    }
+  }
+}

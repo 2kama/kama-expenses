@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f5f7;
+  --foreground: #1c1f24;
+  --surface: #ffffff;
+  --muted: #667085;
+  --line: rgba(28, 31, 36, 0.1);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #121417;
+  --foreground: #f2f4f7;
+  --surface: #1c1f24;
+  --muted: #98a2b3;
+  --line: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --animate-note-pulse: note-pulse 1.8s ease-in-out infinite;
+  --animate-accordion-press: accordion-press 220ms ease-out;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes note-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.18);
   }
 }
 
+@keyframes accordion-press {
+  0% {
+    transform: scale(1);
+    background-color: transparent;
+  }
+  40% {
+    transform: scale(0.98);
+    background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    background-color: transparent;
+  }
+}
+
+html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+a,
+button,
+label,
+summary,
+select,
+[role="button"],
+[role="menuitem"],
+[role="link"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
