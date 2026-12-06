@@ -5,7 +5,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AddEntryForm } from "@/components/add-entry-form";
 import { Dialog } from "@/components/dialog";
-import { CategoryChip, CategorySelect } from "@/components/Forms/category-select";
+import { CategorySelect } from "@/components/Forms/category-select";
 import { Button } from "@/components/Forms/button";
 import { FormError } from "@/components/Forms/form-error";
 import { IconButton } from "@/components/Forms/icon-button";
@@ -112,7 +112,6 @@ function CategoryValue({
   entryId,
   category,
   categories,
-  type,
   ledgerId,
   year,
   month,
@@ -121,22 +120,12 @@ function CategoryValue({
   entryId: string;
   category: string;
   categories: LedgerCategory[];
-  type: string;
   ledgerId: string;
   year: number;
   month: string;
   onCategoriesChange: (categories: LedgerCategory[]) => void;
 }) {
-  const match = categoryMatch(category, categories);
   const [error, setError] = useState("");
-
-  if (type === "income") {
-    if (match?.color && match.categoryName) {
-      return <CategoryChip category={match} />;
-    }
-
-    return category;
-  }
 
   async function updateCategory(categoryId: string) {
     const current = categoryMatch(category, categories);
@@ -595,7 +584,6 @@ export function ExpenseTable({
                       entryId={entry.id}
                       category={entry.category}
                       categories={categories}
-                      type={entry.type}
                       ledgerId={ledgerId}
                       year={year}
                       month={month}
