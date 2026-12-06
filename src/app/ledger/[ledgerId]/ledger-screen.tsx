@@ -1,7 +1,9 @@
 "use client";
 
+import { ArrowUp, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Forms/button";
+import { IconButton } from "@/components/Forms/icon-button";
 import { CurrencyAmount } from "@/components/currency-amount";
 import { ExpenseChart } from "@/components/expense-chart";
 import { ExpensePeriodControl } from "@/components/expense-period-control";
@@ -26,6 +28,124 @@ export function LedgerScreen({ ledgerId }: { ledgerId: string }) {
 
 function isLedgerMember(ledger: Ledger, email: string | null | undefined) {
   return ledger.members.some((member) => sameEmail(member, email ?? ""));
+}
+
+const scrollTravel = 500;
+const scrollActionGapMs = 200;
+
+function pageScroller() {
+  return document.scrollingElement ?? document.documentElement;
+}
+
+function ScrollShortcut({ edge }: { edge: "top" | "bottom" }) {
+  const [visible, setVisible] = useState(false);
+  const towardBottom = edge === "bottom";
+
+  useEffect(() => {
+    let lastTop = pageScroller().scrollTop;
+    let actionStart: number | null = null;
+    let movingToward = false;
+    let idleTimer = 0;
+
+    function distanceToDestination() {
+      const scroller = pageScroller();
+
+      return towardBottom
+        ? scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight
+        : scroller.scrollTop;
+    }
+
+    function finishScroll() {
+      if (actionStart === null) {
+        return;
+      }
+
+      const top = pageScroller().scrollTop;
+      const traveled = movingToward
+        ? towardBottom
+          ? top - actionStart
+          : actionStart - top
+        : 0;
+      actionStart = null;
+
+      if (distanceToDestination() < scrollTravel) {
+        setVisible(false);
+        return;
+      }
+
+      setVisible(traveled >= scrollTravel);
+    }
+
+    function onScroll() {
+      const top = pageScroller().scrollTop;
+      const delta = top - lastTop;
+      lastTop = top;
+
+      if (delta === 0) {
+        return;
+      }
+
+      const towardDestination = towardBottom ? delta > 0 : delta < 0;
+
+      if (
+        actionStart === null ||
+        (towardDestination !== movingToward && Math.abs(delta) >= 8)
+      ) {
+        actionStart = top - delta;
+        movingToward = towardDestination;
+      }
+
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(finishScroll, scrollActionGapMs);
+    }
+
+    function onLayoutChange() {
+      lastTop = pageScroller().scrollTop;
+
+      if (distanceToDestination() < scrollTravel) {
+        setVisible(false);
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onLayoutChange);
+    const observer = new ResizeObserver(onLayoutChange);
+    observer.observe(document.body);
+
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onLayoutChange);
+      observer.disconnect();
+    };
+  }, [towardBottom]);
+
+  if (!visible) {
+    return null;
+  }
+
+  return (
+    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20">
+      <IconButton
+        label={towardBottom ? "Add an item" : "Back to top"}
+        className="opacity-80 shadow-lg"
+        onClick={() => {
+          const scroller = pageScroller();
+
+          window.scrollTo({
+            top: towardBottom ? scroller.scrollHeight : 0,
+            behavior: "smooth",
+          });
+        }}
+      >
+        {towardBottom ? (
+          <Plus className="size-4" aria-hidden />
+        ) : (
+          <ArrowUp className="size-4" aria-hidden />
+        )}
+      </IconButton>
+    </div>
+  );
 }
 
 function LedgerView({ ledgerId }: { ledgerId: string }) {
@@ -107,7 +227,10 @@ function LedgerView({ ledgerId }: { ledgerId: string }) {
   }
 
   return (
-    <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
+    <>
+      <ScrollShortcut edge="bottom" />
+      <ScrollShortcut edge="top" />
+      <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="truncate text-sm text-muted">{ledger.name}</p>
@@ -203,6 +326,7 @@ function LedgerView({ ledgerId }: { ledgerId: string }) {
           }}
         />
       ) : null}
-    </main>
+      </main>
+    </>
   );
 }
