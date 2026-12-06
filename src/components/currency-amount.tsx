@@ -23,7 +23,7 @@ export function CurrencyAmount({
   return (
     <>
       {mark ? (
-        <sup className="relative -top-[0.45em] align-baseline text-[0.65em] leading-none text-foreground">
+        <sup className="relative top-[-0.45em] align-baseline text-[0.65em] leading-none text-foreground">
           {mark}
         </sup>
       ) : null}

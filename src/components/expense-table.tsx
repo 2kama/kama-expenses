@@ -248,7 +248,7 @@ function NoteModal({
         <h2 id={titleId} className="text-xl font-semibold">
           Note
         </h2>
-        <p className="mt-3 break-words text-sm text-muted">
+        <p className="mt-3 wrap-break-word text-sm text-muted">
           {item || "This entry"}
         </p>
         <form
@@ -453,7 +453,7 @@ function ItemName({ name }: { name: string }) {
                 maxWidth: position.maxWidth,
                 transform: position.above ? "translateY(-100%)" : undefined,
               }}
-              className="pointer-events-none fixed z-30 w-max rounded-md bg-foreground px-2 py-1 text-left text-xs break-words text-background shadow-lg"
+              className="pointer-events-none fixed z-30 w-max rounded-md bg-foreground px-2 py-1 text-left text-xs wrap-break-word text-background shadow-lg"
             >
               {name}
             </span>,

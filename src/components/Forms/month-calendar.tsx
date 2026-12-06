@@ -172,7 +172,7 @@ export function MonthCalendar({
               role="dialog"
               aria-label={`${monthNames[monthIndex]} ${year}`}
               style={{ top: position.top, left: position.left }}
-              className="fixed z-30 w-[280px] rounded-xl border border-line bg-surface p-3 shadow-lg"
+              className="fixed z-30 w-70 rounded-xl border border-line bg-surface p-3 shadow-lg"
             >
               <p className="mb-2 text-center text-sm font-medium">
                 {monthNames[monthIndex]} {year}

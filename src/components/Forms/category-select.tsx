@@ -89,7 +89,7 @@ export function CategorySelect({
       return;
     }
 
-    const panelHeight = Math.min(360, 72 + options.length * 52);
+    const panelHeight = 264;
     const width = Math.max(rect.width, 240);
     const below = rect.bottom + 4;
     const top =
@@ -99,7 +99,7 @@ export function CategorySelect({
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
 
     setPosition({ top, left, width });
-  }, [options.length]);
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -209,49 +209,48 @@ export function CategorySelect({
         ? createPortal(
             <div
               ref={panelRef}
-              id={listId}
-              role="listbox"
-              aria-label="Category"
               style={{
                 top: position.top,
                 left: position.left,
                 width: position.width,
               }}
-              className="fixed z-30 flex flex-col items-start gap-2 rounded-xl border border-line bg-surface p-2 shadow-lg"
+              className="fixed z-30 flex flex-col gap-2 rounded-xl border border-line bg-surface p-2 shadow-lg"
             >
-              {options.map((category) => {
-                const isSelected = category.id === selected?.id;
+              <div
+                id={listId}
+                role="listbox"
+                aria-label="Category"
+                className="flex h-50 w-full min-w-0 flex-col gap-2 overflow-x-hidden overflow-y-auto"
+              >
+                {options.map((category) => {
+                  const isSelected = category.id === selected?.id;
 
-                return (
-                  <div key={category.id} className="flex w-full items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => choose(category.id)}
-                      className={[
-                        "min-w-0 rounded-full text-left",
-                        isSelected
-                          ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
-                          : "",
-                      ].join(" ")}
-                    >
-                      <CategoryChip category={category} />
-                    </button>
-                    <IconButton
-                      label={`Remove ${category.categoryName}`}
-                      disabled={removingId.length > 0}
-                      onClick={() => removeCategory(category.id)}
-                      border={false}
-                      isError
-                    >
-                      <Trash2 className="size-3" aria-hidden />
-                    </IconButton>
-                  </div>
-                );
-              })}
+                  return (
+                    <div key={category.id} className="flex w-full items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => choose(category.id)}
+                        className="min-w-0 rounded-full text-left"
+                      >
+                        <CategoryChip category={category} />
+                      </button>
+                      <IconButton
+                        label={`Remove ${category.categoryName}`}
+                        disabled={removingId.length > 0}
+                        onClick={() => removeCategory(category.id)}
+                        border={false}
+                        isError
+                      >
+                        <Trash2 className="size-3" aria-hidden />
+                      </IconButton>
+                    </div>
+                  );
+                })}
+              </div>
               {error ? <p className="text-xs text-red-600">{error}</p> : null}
-              <div className="flex w-full justify-center">
+              <div className="flex w-full shrink-0 justify-center">
                 <IconButton label="Add category" onClick={() => setAdding(true)}>
                   <Plus className="size-3" aria-hidden />
                 </IconButton>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -19,6 +19,23 @@ import {
 import { isPermissionDenied } from "@/lib/errors";
 import { getLedgerYearEntries } from "@/lib/ledgers";
 import type { LedgerCategory, LedgerEntry } from "@/utils/type";
+
+const narrowScreenQuery = "(max-width: 639px)";
+
+function subscribeToNarrowScreen(onStoreChange: () => void) {
+  const media = window.matchMedia(narrowScreenQuery);
+  media.addEventListener("change", onStoreChange);
+
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function useNarrowScreen() {
+  return useSyncExternalStore(
+    subscribeToNarrowScreen,
+    () => window.matchMedia(narrowScreenQuery).matches,
+    () => false,
+  );
+}
 
 const monthLabels = [
   "Jan",
@@ -357,6 +374,7 @@ export function ExpenseChart({
   categories: LedgerCategory[];
   currency: string;
 }) {
+  const compactMonthLabels = useNarrowScreen();
   const [kind, setKind] = useState<ChartKind>("pie");
   const [range, setRange] = useState<ChartRange>("month");
   const [yearEntries, setYearEntries] = useState<Record<
@@ -467,7 +485,9 @@ export function ExpenseChart({
                 cy="50%"
                 innerRadius={80}
                 outerRadius={130}
-                stroke="var(--background)"
+                paddingAngle={4}
+                cornerRadius={8}
+                stroke="none"
               >
                 {pieSegments.map((segment) => (
                   <Cell key={segment.key} fill={segment.color} />
@@ -505,6 +525,11 @@ export function ExpenseChart({
                 axisLine={false}
                 tickLine={false}
                 interval={0}
+                tickFormatter={
+                  bars.splitByMonth && compactMonthLabels
+                    ? (value) => String(value).slice(0, 1)
+                    : undefined
+                }
               />
               <YAxis
                 tick={{ fill: "var(--foreground)", fontSize: 12 }}

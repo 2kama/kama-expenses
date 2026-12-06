@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Pipette, Plus } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HexColorPicker } from "react-colorful";
@@ -25,14 +25,38 @@ function isHexColor(value: string) {
   return /^#[0-9a-fA-F]{6}$/.test(value);
 }
 
+function channel(value: number) {
+  const srgb = value / 255;
+
+  return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+}
+
+function inkOn(hex: string) {
+  const raw = hex.slice(1);
+  const red = channel(Number.parseInt(raw.slice(0, 2), 16));
+  const green = channel(Number.parseInt(raw.slice(2, 4), 16));
+  const blue = channel(Number.parseInt(raw.slice(4, 6), 16));
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  const contrast = (ink: number) => {
+    const lighter = Math.max(luminance, ink);
+    const darker = Math.min(luminance, ink);
+
+    return (lighter + 0.05) / (darker + 0.05);
+  };
+
+  return contrast(0.012) >= contrast(0.91) ? "#1c1f24" : "#f2f4f7";
+}
+
 function ColorField({
   color,
   open,
+  disabled,
   onOpenChange,
   onChange,
 }: {
   color: string;
   open: boolean;
+  disabled?: boolean;
   onOpenChange: (open: boolean) => void;
   onChange: (color: string) => void;
 }) {
@@ -87,17 +111,26 @@ function ColorField({
   }, [onOpenChange, open, updatePosition]);
 
   return (
-    <div ref={fieldRef}>
-      <TextField
-        label="Color"
-        value={color}
-        spellCheck={false}
+    <div ref={fieldRef} className="shrink-0">
+      <IconButton
+        label="Choose a color"
+        disabled={disabled}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        style={{ backgroundColor: pickerColor, color: inkOn(pickerColor) }}
+        className="enabled:hover:brightness-95"
         onClick={() => {
+          if (open) {
+            onOpenChange(false);
+            return;
+          }
+
           updatePosition();
           onOpenChange(true);
         }}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      >
+        <Pipette className="size-4" aria-hidden />
+      </IconButton>
       {open
         ? createPortal(
             <div
@@ -201,7 +234,7 @@ export function AddCategoryModal({
       onClose={onClose}
       canDismiss={!pending}
       zIndexClassName="z-40"
-      className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6"
+      className="max-h-[85vh] w-full min-w-0 max-w-xl overflow-x-hidden overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6"
       onEscape={() => {
         if (openColorId === null) {
           return false;
@@ -219,25 +252,25 @@ export function AddCategoryModal({
             const isLast = index === fields.length - 1;
 
             return (
-              <div key={field.id} className="flex items-end gap-2">
-                <div className="w-64 shrink-0">
+              <div key={field.id} className="flex min-w-0 items-end gap-2">
+                <div className="min-w-0 flex-1">
                   <TextField
                     label="Category name"
                     value={field.categoryName}
                     autoFocus={index === 0}
+                    className="min-w-0"
                     onChange={(event) =>
                       updateField(field.id, { categoryName: event.target.value })
                     }
                   />
                 </div>
-                <div className="w-36 shrink-0">
-                  <ColorField
-                    color={field.color}
-                    open={openColorId === field.id}
-                    onOpenChange={(next) => setOpenColorId(next ? field.id : null)}
-                    onChange={(color) => updateField(field.id, { color })}
-                  />
-                </div>
+                <ColorField
+                  color={field.color}
+                  open={openColorId === field.id}
+                  disabled={pending}
+                  onOpenChange={(next) => setOpenColorId(next ? field.id : null)}
+                  onChange={(color) => updateField(field.id, { color })}
+                />
                 {isLast ? (
                   <IconButton
                     label="Add another category"
@@ -253,7 +286,7 @@ export function AddCategoryModal({
             );
           })}
           <FormError>{error}</FormError>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button
               type="button"
               variant="secondary"
