@@ -220,6 +220,7 @@ export function InviteMemberModal({
                     type="email"
                     inputMode="email"
                     autoComplete="email"
+                    placeholder="Email of invitee"
                     autoFocus={index === 0}
                     aria-label={`Email ${index + 1}`}
                     value={field.value}
