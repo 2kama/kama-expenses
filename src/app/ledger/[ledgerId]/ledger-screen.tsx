@@ -1,15 +1,17 @@
 "use client";
 
 import { ArrowUp, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/Forms/button";
 import { IconButton } from "@/components/Forms/icon-button";
 import { CurrencyAmount } from "@/components/currency-amount";
+import { HintPopup } from "@/components/hint-popup";
 import { ExpenseChart } from "@/components/expense-chart";
 import { ExpensePeriodControl } from "@/components/expense-period-control";
 import { ExpenseTable } from "@/components/expense-table";
 import { useAuthUser } from "@/components/auth-provider";
 import { RequireAuth } from "@/components/require-auth";
+import { setHintLedgerPage } from "@/lib/hints";
 import { getLedger } from "@/lib/ledgers";
 import { pageTitle } from "@/lib/page-title";
 import { useLedgerMonthEntries } from "@/lib/use-ledger-entries";
@@ -19,6 +21,12 @@ import { sameEmail } from "@/utils/helperFunctions";
 import { Ledger } from "@/utils/type";
 
 export function LedgerScreen({ ledgerId }: { ledgerId: string }) {
+  useLayoutEffect(() => {
+    setHintLedgerPage(true);
+
+    return () => setHintLedgerPage(false);
+  }, []);
+
   return (
     <RequireAuth>
       <LedgerView ledgerId={ledgerId} />
@@ -238,15 +246,17 @@ function LedgerView({ ledgerId }: { ledgerId: string }) {
             <CurrencyAmount amount={ledger.netWorth} currency={ledger.currency} />
           </h1>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setInviteOpen(true)}
-          className="self-start"
-        >
-          Invite
-        </Button>
+        <div className="relative self-start">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setInviteOpen(true)}
+          >
+            Invite
+          </Button>
+          <HintPopup id="invite" align="startOnNarrow" />
+        </div>
       </div>
       <ExpensePeriodControl
         month={period.month}

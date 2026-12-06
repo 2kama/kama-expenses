@@ -1,10 +1,16 @@
 "use client";
 
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AddCategoryModal } from "@/components/add-category-modal";
+import { HintPopup } from "@/components/hint-popup";
 import { IconButton } from "@/components/Forms/icon-button";
+import {
+  getHintServerSnapshot,
+  getHintSnapshot,
+  subscribeHints,
+} from "@/lib/hints";
 import { isPermissionDenied } from "@/lib/errors";
 import { updateLedgerCategories } from "@/lib/ledgers";
 import type { LedgerCategory } from "@/utils/type";
@@ -75,6 +81,13 @@ export function CategorySelect({
   const [removingId, setRemovingId] = useState("");
   const [error, setError] = useState("");
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+  const tour = useSyncExternalStore(
+    subscribeHints,
+    getHintSnapshot,
+    getHintServerSnapshot,
+  );
+  const showAddCategoryHint =
+    trigger === "field" && tour.current?.id === "add-category";
   const options = categories.filter(
     (category) => category.id && category.categoryName && category.color,
   );
@@ -102,12 +115,24 @@ export function CategorySelect({
   }, []);
 
   useEffect(() => {
+    if (!showAddCategoryHint) {
+      return;
+    }
+
+    buttonRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+    updatePosition();
+    setOpen(true);
+
+    return () => setOpen(false);
+  }, [showAddCategoryHint, updatePosition]);
+
+  useEffect(() => {
     if (!open) {
       return;
     }
 
     function closeOnPointerDown(event: PointerEvent) {
-      if (adding) {
+      if (adding || showAddCategoryHint) {
         return;
       }
 
@@ -124,7 +149,7 @@ export function CategorySelect({
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !adding) {
+      if (event.key === "Escape" && !adding && !showAddCategoryHint) {
         setOpen(false);
       }
     }
@@ -140,7 +165,7 @@ export function CategorySelect({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [adding, open, updatePosition]);
+  }, [adding, open, showAddCategoryHint, updatePosition]);
 
   async function removeCategory(categoryId: string) {
     if (removingId) {
@@ -171,7 +196,10 @@ export function CategorySelect({
 
   function choose(categoryId: string) {
     onChange(categoryId);
-    setOpen(false);
+
+    if (!showAddCategoryHint) {
+      setOpen(false);
+    }
   }
 
   return (
@@ -183,6 +211,10 @@ export function CategorySelect({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => {
+          if (showAddCategoryHint) {
+            return;
+          }
+
           updatePosition();
           setOpen((current) => !current);
         }}
@@ -250,10 +282,13 @@ export function CategorySelect({
                 })}
               </div>
               {error ? <p className="text-xs text-red-600">{error}</p> : null}
-              <div className="flex w-full shrink-0 justify-center">
+              <div className="relative flex w-full shrink-0 justify-center">
                 <IconButton label="Add category" onClick={() => setAdding(true)}>
                   <Plus className="size-3" aria-hidden />
                 </IconButton>
+                {trigger === "field" ? (
+                  <HintPopup id="add-category" align="center" place="above" />
+                ) : null}
               </div>
             </div>,
             document.body,

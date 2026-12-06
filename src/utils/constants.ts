@@ -31,6 +31,6 @@ export const currencySymbols = {
   };
 
   export const defaultLedgerCategories: LedgerCategory[] = [
-    { id: "uile3", color: "#50984f", categoryName: "Income" },
+    { id: "uile3", color: "#50984f", categoryName: "Salary" },
     { id: "op65u", color: "#a79534", categoryName: "Groceries" },
   ];

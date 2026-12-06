@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuthUser } from "@/components/auth-provider";
+import { HintPopup } from "@/components/hint-popup";
 import { useTheme } from "@/components/theme-provider";
 import { getUserProfile } from "@/lib/users";
 
@@ -119,10 +120,11 @@ export function CustomHeader() {
         >
           <CircleUser className="size-6" aria-hidden />
         </button>
+        <HintPopup id="account-menu" />
         {open ? (
           <div
             role="menu"
-            className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-line bg-surface p-1 shadow-lg"
+            className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-line bg-surface p-1 shadow-lg"
           >
             {!loading && user ? (
               <>

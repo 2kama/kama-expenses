@@ -8,6 +8,7 @@ import { IconButton } from "@/components/Forms/icon-button";
 import { MonthCalendar } from "@/components/Forms/month-calendar";
 import { SelectInput } from "@/components/Forms/select-field";
 import { TextInput } from "@/components/Forms/text-field";
+import { HintPopup } from "@/components/hint-popup";
 import { isPermissionDenied } from "@/lib/errors";
 import { addLedgerEntry, netWorthDelta } from "@/lib/ledgers";
 import type { LedgerCategory } from "@/utils/type";
@@ -135,7 +136,11 @@ export function AddEntryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full min-w-0 max-w-full">
+    <form
+      onSubmit={handleSubmit}
+      className="relative w-full min-w-0 max-w-full"
+    >
+      <HintPopup id="add-item" align="start" place="above" />
       <div className="grid w-full min-w-0 grid-cols-2 gap-2 @[40rem]:grid-cols-[minmax(0,1.4fr)_9rem_8rem_minmax(0,1.1fr)_8rem_2.5rem]">
         <div className="col-span-2 min-w-0 @[40rem]:col-span-1">
           <TextInput
@@ -199,3 +204,4 @@ export function AddEntryForm({
     </form>
   );
 }
+

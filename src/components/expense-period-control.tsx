@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { IconButton } from "@/components/Forms/icon-button";
 import { SelectInput } from "@/components/Forms/select-field";
 import { TextInput } from "@/components/Forms/text-field";
+import { HintPopup } from "@/components/hint-popup";
 import type { LedgerCategory } from "@/utils/type";
 
 const months = [
@@ -93,7 +94,7 @@ export function ExpensePeriodControl({
 
   return (
     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="relative flex min-w-0 items-center gap-2">
         <IconButton
           label="Previous month"
           onClick={() => onPeriodChange(shiftMonth(month, year, -1))}
@@ -143,6 +144,7 @@ export function ExpensePeriodControl({
         >
           <ChevronRight className="size-4" aria-hidden />
         </IconButton>
+        <HintPopup id="period" align="start" />
       </div>
       <div className="w-full sm:ml-auto sm:w-48">
         <SelectInput
